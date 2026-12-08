@@ -1,0 +1,97 @@
+name: Publicar add-on
+
+on:
+  workflow_dispatch:
+    inputs:
+      addon_id:
+        description: "ID de la ficha en data/addons.json"
+        required: true
+        type: string
+      version:
+        description: "Nueva versión del add-on"
+        required: true
+        type: string
+      download_url:
+        description: "URL http(s) o ruta local ./assets/downloads/... en minúsculas"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-addon-main
+  cancel-in-progress: false
+
+jobs:
+  actualizar-ficha:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Validar entradas y actualizar JSON
+        env:
+          ADDON_ID: ${{ inputs.addon_id }}
+          VERSION: ${{ inputs.version }}
+          DOWNLOAD_URL: ${{ inputs.download_url }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${ADDON_ID//[[:space:]]/}" ]]; then
+            echo "Error: addon_id no puede estar vacío." >&2
+            exit 1
+          fi
+          if [[ -z "${VERSION//[[:space:]]/}" ]]; then
+            echo "Error: version no puede estar vacía." >&2
+            exit 1
+          fi
+          if [[ ! "$DOWNLOAD_URL" =~ ^https?://[^[:space:]]+$ &&
+                ! "$DOWNLOAD_URL" =~ ^\./assets/downloads/[a-z0-9][a-z0-9._-]*\.mcaddon$ ]]; then
+            echo "Error: download_url debe ser una URL http(s) o una ruta local ./assets/downloads/..." >&2
+            exit 1
+          fi
+
+          DATA_FILE="data/addons.json"
+          if [[ ! -f "$DATA_FILE" ]] || ! jq -e 'type == "array"' "$DATA_FILE" >/dev/null; then
+            echo "Error: data/addons.json no existe o no contiene un arreglo JSON válido." >&2
+            exit 1
+          fi
+          if ! jq -e --arg id "$ADDON_ID" \
+            '[.[] | select(.id == $id)] | length == 1' "$DATA_FILE" >/dev/null; then
+            echo "Error: addon_id debe existir exactamente una vez." >&2
+            exit 1
+          fi
+
+          TEMP_FILE="$(mktemp)"
+          trap 'rm -f "$TEMP_FILE"' EXIT
+          jq --arg id "$ADDON_ID" \
+             --arg version "$VERSION" \
+             --arg download "$DOWNLOAD_URL" \
+             'map(if .id == $id
+                  then .version = $version | .download = $download
+                  else .
+                  end)' \
+             "$DATA_FILE" > "$TEMP_FILE"
+
+          jq -e 'type == "array"' "$TEMP_FILE" >/dev/null
+          mv "$TEMP_FILE" "$DATA_FILE"
+
+      - name: Crear commit y publicar en main
+        env:
+          ADDON_ID: ${{ inputs.addon_id }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/addons.json; then
+            echo "La ficha ya tiene esos valores; no hay cambios que publicar."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/addons.json
+          git commit -m "Publicar add-on ${ADDON_ID}"
+          git push origin HEAD:main
