@@ -62,7 +62,7 @@
     "description": "DISCOS DE COMBATE es un add-on de combate en desarrollo. La ficha menciona BP + RP, encantamientos y yunque. La versión compatible de Minecraft aún está por confirmar; no se han especificado más detalles de funcionamiento.",
     "tags": ["BP + RP", "Encantamientos", "Combate", "Yunque"],
     "cover": "assets/images/discos-de-combate.png",
-    "download": "./assets/downloads/assets/downloads/Discos_de_Combate_v1_9_0.mcaddon",
+    "download": "./assets/downloads/Discos_de_Combate_v1_9_0.mcaddon",
     "implementedFeatures": [],
     "plannedFeatures": [],
     "requirements": [
