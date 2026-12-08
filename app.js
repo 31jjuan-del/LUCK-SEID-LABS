@@ -24,7 +24,8 @@
     download: document.querySelector("#download-btn")
   };
 
-  const VALID_DOWNLOAD = /^https?:\/\//i;
+  const VALID_REMOTE_DOWNLOAD = /^https?:\/\/\S+$/i;
+  const VALID_LOCAL_DOWNLOAD = /^\.\/assets\/downloads\/[a-z0-9][a-z0-9._-]*\.mcaddon$/;
   let addons = [];
   let lastFocusedElement = null;
 
@@ -171,17 +172,27 @@
     renderList(elements.changelog, addon.changelog, "Sin entradas de changelog indicadas.");
 
     const downloadUrl = asText(addon.download).trim();
-    if (VALID_DOWNLOAD.test(downloadUrl)) {
+    const isRemoteDownload = VALID_REMOTE_DOWNLOAD.test(downloadUrl);
+    const isLocalDownload = VALID_LOCAL_DOWNLOAD.test(downloadUrl);
+    if (isRemoteDownload || isLocalDownload) {
       elements.download.href = downloadUrl;
-      elements.download.target = "_blank";
-      elements.download.rel = "noopener noreferrer";
       elements.download.textContent = "Descargar";
       elements.download.setAttribute("aria-disabled", "false");
       elements.download.removeAttribute("tabindex");
+      if (isRemoteDownload) {
+        elements.download.target = "_blank";
+        elements.download.rel = "noopener noreferrer";
+        elements.download.removeAttribute("download");
+      } else {
+        elements.download.removeAttribute("target");
+        elements.download.removeAttribute("rel");
+        elements.download.setAttribute("download", "");
+      }
     } else {
       elements.download.removeAttribute("href");
       elements.download.removeAttribute("target");
       elements.download.removeAttribute("rel");
+      elements.download.removeAttribute("download");
       elements.download.textContent = "Próximamente";
       elements.download.setAttribute("aria-disabled", "true");
       elements.download.setAttribute("tabindex", "-1");
