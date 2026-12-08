@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0f17">
+    <meta name="description" content="Catálogo de add-ons y proyectos de LUCK SEID LABS.">
+    <title>LUCK SEID LABS — Add-ons y Proyectos</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-content">
+        <a class="brand" href="./" aria-label="LUCK SEID LABS, inicio">LUCK SEID LABS</a>
+        <p class="header-subtitle">Add-ons, ideas y proyectos para Minecraft.</p>
+        <label class="search-label" for="search-input">Buscar proyectos</label>
+        <input id="search-input" class="search-input" type="search" placeholder="Busca por nombre, descripción o etiqueta…" autocomplete="off">
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="catalog-section" aria-labelledby="catalog-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CATÁLOGO</p>
+            <h1 id="catalog-title">Add-ons y proyectos</h1>
+          </div>
+          <div class="filters" aria-label="Filtros del catálogo">
+            <label for="category-filter">Categoría</label>
+            <select id="category-filter">
+              <option value="">Todas</option>
+            </select>
+            <label for="status-filter">Estado</label>
+            <select id="status-filter">
+              <option value="">Todos</option>
+              <option value="En desarrollo">En desarrollo</option>
+              <option value="Beta">Beta</option>
+              <option value="Publicado">Publicado</option>
+              <option value="Archivado">Archivado</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="status-message" class="status-message" role="status" aria-live="polite" hidden></p>
+        <div id="addons-grid" class="addons-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container"><p>LUCK SEID LABS <span aria-hidden="true">·</span> Proyectos en desarrollo</p></div>
+    </footer>
+
+    <dialog id="detail-modal" class="detail-modal" aria-labelledby="modal-title" aria-describedby="modal-description">
+      <div class="modal-panel">
+        <div class="modal-topline">
+          <span id="modal-status" class="badge status-badge"></span>
+          <button id="modal-close" class="icon-button" type="button" aria-label="Cerrar detalles">&times;</button>
+        </div>
+        <div class="modal-heading">
+          <div>
+            <p id="modal-author" class="modal-author"></p>
+            <h2 id="modal-title"></h2>
+          </div>
+          <span id="modal-experimental" class="badge experimental-badge" hidden>Experimental</span>
+        </div>
+        <div class="meta-row">
+          <p><span class="meta-label">Versión</span><span id="modal-version"></span></p>
+          <p><span class="meta-label">Minecraft</span><span id="modal-mc-version"></span></p>
+        </div>
+        <p id="modal-description" class="modal-description"></p>
+
+        <div class="detail-columns">
+          <section class="detail-section" aria-labelledby="implemented-title">
+            <h3 id="implemented-title">Características implementadas</h3>
+            <ul id="implemented-list" class="detail-list"></ul>
+          </section>
+          <section class="detail-section" aria-labelledby="planned-title">
+            <h3 id="planned-title">Características planificadas</h3>
+            <ul id="planned-list" class="detail-list"></ul>
+          </section>
+          <section class="detail-section" aria-labelledby="requirements-title">
+            <h3 id="requirements-title">Requisitos</h3>
+            <ul id="requirements-list" class="detail-list"></ul>
+          </section>
+          <section class="detail-section" aria-labelledby="installation-title">
+            <h3 id="installation-title">Instalación</h3>
+            <ol id="installation-list" class="detail-list"></ol>
+          </section>
+          <section class="detail-section changelog-section" aria-labelledby="changelog-title">
+            <h3 id="changelog-title">Changelog</h3>
+            <ul id="changelog-list" class="detail-list"></ul>
+          </section>
+        </div>
+        <a id="download-btn" class="button download-button" aria-disabled="true">Próximamente</a>
+      </div>
+    </dialog>
+  </body>
+</html>
