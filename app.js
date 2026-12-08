@@ -24,7 +24,6 @@
     download: document.querySelector("#download-btn")
   };
 
-  const VALID_REMOTE_DOWNLOAD = /^https?:\/\/\S+$/i;
   const VALID_LOCAL_DOWNLOAD = /^\.\/assets\/downloads\/[a-z0-9][a-z0-9._-]*\.mcaddon$/;
   let addons = [];
   let lastFocusedElement = null;
@@ -153,6 +152,24 @@
     for (const category of categories) elements.category.add(new Option(category, category));
   }
 
+  function getDownloadType(downloadUrl) {
+    const url = downloadUrl.trim();
+
+    if (VALID_LOCAL_DOWNLOAD.test(url)) return "local";
+
+    if (!/^https?:\/\/[^\s]+$/i.test(url)) return null;
+
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+      if (parsed.username || parsed.password) return null;
+      if (/[?#](?:[^=&#]*(?:token|auth|secret|signature|sig)[^=&#]*=|(?:token|auth|secret|signature|sig)=)/i.test(url)) return null;
+      return "remote";
+    } catch {
+      return null;
+    }
+  }
+
   function openDetails(addon, trigger) {
     lastFocusedElement = trigger || document.activeElement;
     const status = asText(addon.status, "Estado sin indicar");
@@ -172,14 +189,15 @@
     renderList(elements.changelog, addon.changelog, "Sin entradas de changelog indicadas.");
 
     const downloadUrl = asText(addon.download).trim();
-    const isRemoteDownload = VALID_REMOTE_DOWNLOAD.test(downloadUrl);
-    const isLocalDownload = VALID_LOCAL_DOWNLOAD.test(downloadUrl);
-    if (isRemoteDownload || isLocalDownload) {
+    const downloadType = getDownloadType(downloadUrl);
+
+    if (downloadType) {
       elements.download.href = downloadUrl;
       elements.download.textContent = "Descargar";
       elements.download.setAttribute("aria-disabled", "false");
       elements.download.removeAttribute("tabindex");
-      if (isRemoteDownload) {
+
+      if (downloadType === "remote") {
         elements.download.target = "_blank";
         elements.download.rel = "noopener noreferrer";
         elements.download.removeAttribute("download");
