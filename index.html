@@ -8,6 +8,24 @@
     <title>LUCK SEID LABS — Add-ons y Proyectos</title>
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
+    <script src="publisher.js" defer></script>
+    <style>
+      .publisher-section { margin-top: 44px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+      .publisher-section h2 { margin: 0 0 8px; }
+      .publisher-description { margin: 0 0 20px; color: var(--muted); }
+      .publisher-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .publisher-field { display: grid; gap: 6px; }
+      .publisher-field label { color: var(--muted); font-size: .85rem; }
+      .publisher-field input, .publisher-field select { width: 100%; min-height: 44px; padding: 10px 13px; color: var(--text); background: var(--background); border: 1px solid var(--border); border-radius: 10px; }
+      .publisher-field input:focus, .publisher-field select:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+      .publisher-field-wide, .publisher-actions, .publisher-status { grid-column: 1 / -1; }
+      .publisher-actions { display: flex; align-items: center; gap: 14px; }
+      .publisher-status { margin: 0; color: var(--muted); }
+      .publisher-status.error { color: #fecdd3; }
+      .publisher-status.success { color: #bbf7d0; }
+      .publisher-form button:disabled { opacity: .65; cursor: wait; }
+      @media (max-width: 600px) { .publisher-form { grid-template-columns: 1fr; } .publisher-field-wide, .publisher-actions, .publisher-status { grid-column: auto; } .publisher-actions { align-items: stretch; flex-direction: column; } }
+    </style>
   </head>
   <body>
     <header class="site-header">
@@ -44,6 +62,35 @@
 
         <p id="status-message" class="status-message" role="status" aria-live="polite" hidden></p>
         <div id="addons-grid" class="addons-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="publisher-section" aria-labelledby="publisher-title">
+        <h2 id="publisher-title">Publicar actualización de add-on</h2>
+        <p class="publisher-description">Envía los datos al servicio publicador; la actualización de <code>data/addons.json</code> se realiza mediante GitHub Actions.</p>
+        <form id="publisher-form" class="publisher-form">
+          <div class="publisher-field">
+            <label for="publisher-addon-id">Add-on existente</label>
+            <select id="publisher-addon-id" name="addon_id" required>
+              <option value="">Cargando add-ons…</option>
+            </select>
+          </div>
+          <div class="publisher-field">
+            <label for="publisher-version">Versión</label>
+            <input id="publisher-version" name="version" type="text" required maxlength="64" placeholder="p. ej. 1.0.0">
+          </div>
+          <div class="publisher-field publisher-field-wide">
+            <label for="publisher-download-url">URL de descarga o ruta ./assets/downloads/…</label>
+            <input id="publisher-download-url" name="download_url" type="text" required placeholder="https://… o ./assets/downloads/archivo.mcaddon" autocomplete="url">
+          </div>
+          <div class="publisher-field publisher-field-wide">
+            <label for="publisher-admin-key">ADMIN_KEY (solo para esta solicitud; no se guarda)</label>
+            <input id="publisher-admin-key" name="admin_key" type="password" required autocomplete="off">
+          </div>
+          <div class="publisher-actions">
+            <button class="button" type="submit">Enviar actualización</button>
+            <p id="publisher-status" class="publisher-status" role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
       </section>
     </main>
 
