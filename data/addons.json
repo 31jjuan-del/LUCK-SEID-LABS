@@ -10,7 +10,11 @@
     "experimental": true,
     "summary": "Proyecto RPG en desarrollo con packs de comportamiento y recursos, Script API e interfaz personalizada.",
     "description": "OVERGEARED: LEGACY es un add-on de categoría RPG actualmente en desarrollo. Su ficha indica compatibilidad prevista con Minecraft 1.21.x / 1.26.x y menciona BP + RP, Script API e interfaz personalizada. Los detalles de características y configuración todavía están pendientes de confirmación.",
-    "tags": ["BP + RP", "Script API", "Custom UI"],
+    "tags": [
+      "BP + RP",
+      "Script API",
+      "Custom UI"
+    ],
     "cover": "assets/images/overgeared-legacy.png",
     "download": "",
     "implementedFeatures": [],
@@ -35,7 +39,12 @@
     "experimental": true,
     "summary": "Proyecto de nanotecnología y evolución en desarrollo para Minecraft 1.26.x.",
     "description": "NANOTECH EVOLUTION es un add-on de tecnología en desarrollo. La ficha menciona BP + RP, Script API y nanotecnología/evolución, y señala Minecraft 1.26.x como versión objetivo. Los detalles concretos de características y configuración están pendientes de confirmación.",
-    "tags": ["BP + RP", "Script API", "Nanotecnología", "Evolución"],
+    "tags": [
+      "BP + RP",
+      "Script API",
+      "Nanotecnología",
+      "Evolución"
+    ],
     "cover": "assets/images/nanotech-evolution.png",
     "download": "",
     "implementedFeatures": [],
@@ -53,14 +62,19 @@
     "id": "discos-de-combate",
     "title": "DISCOS DE COMBATE",
     "author": "Kuyo / LUCK SEID LABS",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "status": "En desarrollo",
     "category": "Combate",
     "mcVersion": "Por confirmar",
     "experimental": false,
     "summary": "Proyecto de combate en desarrollo relacionado con encantamientos y el yunque.",
     "description": "DISCOS DE COMBATE es un add-on de combate en desarrollo. La ficha menciona BP + RP, encantamientos y yunque. La versión compatible de Minecraft aún está por confirmar; no se han especificado más detalles de funcionamiento.",
-    "tags": ["BP + RP", "Encantamientos", "Combate", "Yunque"],
+    "tags": [
+      "BP + RP",
+      "Encantamientos",
+      "Combate",
+      "Yunque"
+    ],
     "cover": "assets/images/discos-de-combate.png",
     "download": "./assets/downloads/discos_de_combate_v1_9_0.mcaddon",
     "implementedFeatures": [],
