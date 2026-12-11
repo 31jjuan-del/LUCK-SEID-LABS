@@ -16,12 +16,13 @@
       <div class="container header-content">
         <a class="brand" href="./" aria-label="LUCK SEID LABS, inicio">
           <span class="brand-mark" aria-hidden="true"><span></span></span>
-          <span><strong>LUCK SEID</strong><small>LABS</small></span>
+          <span><strong>Addon</strong><small>Craft</small></span>
         </a>
         <nav class="main-nav" aria-label="Navegación principal">
           <a href="#inicio">Inicio</a>
           <a href="#catalogo">Add-ons</a>
-          <a href="#publicar">Publicar</a>
+          <a href="#top">Top</a>
+          <a href="#favorites">Favoritos</a>
         </nav>
         <div class="header-actions">
           <label class="header-search" for="search-input">
@@ -41,12 +42,10 @@
       <section class="hero">
         <div class="container hero-content">
           <div class="hero-copy">
-            <p class="eyebrow">PORTAL DE ADD-ONS</p>
-            <h1>Explora, crea y comparte experiencias de <span>Minecraft</span></h1>
-            <p>Descubre proyectos experimentales, herramientas y contenido creado por la comunidad de LUCK SEID LABS.</p>
+            <h1>¡Sube tu Addon de Minecraft!</h1>
+            <p>Comparte tus creaciones con la comunidad y haz que más jugadores las disfruten.</p>
             <div class="hero-actions">
-              <a class="button" href="#catalogo">Explorar add-ons</a>
-              <a class="button button-secondary" href="#publicar">Publicar proyecto</a>
+              <a class="button" href="#publicar">¡Comienza ahora! <span aria-hidden="true">›</span></a>
             </div>
           </div>
           <div class="hero-art" aria-hidden="true">
@@ -103,43 +102,41 @@
             </div>
           </section>
 
-          <section id="publicar" class="publisher-section" aria-labelledby="publisher-title" hidden>
+          <section id="publicar" class="publisher-section" aria-labelledby="publisher-title">
             <div class="publisher-heading">
-              <div><p class="eyebrow">PUBLICADOR</p><h2 id="publisher-title">Subir un add-on</h2></div>
-              <span class="verified-badge">Cuenta verificada</span>
+              <div class="publisher-icon" aria-hidden="true">☁</div>
+              <div><h2 id="publisher-title">Información del Addon</h2><p>Completa los datos para subir tu addon.</p></div>
             </div>
-            <p class="publisher-description">Completa los datos del proyecto. El envío se procesa mediante el flujo seguro del portal.</p>
             <form id="publisher-form" class="publisher-form">
-              <div class="publisher-field"><label for="publisher-addon-id">Add-on existente</label><select id="publisher-addon-id" name="addon_id"><option value="">Cargando add-ons…</option></select></div>
-              <div class="publisher-field"><label for="publisher-new-addon-id">ID nuevo</label><input id="publisher-new-addon-id" name="new_addon_id" type="text" maxlength="64" pattern="[a-z0-9][a-z0-9-]*" placeholder="mi-nuevo-addon" autocomplete="off"></div>
-              <div class="publisher-field"><label for="publisher-name">Nombre del add-on</label><input id="publisher-name" name="name" type="text" maxlength="80" placeholder="Nombre visible"></div>
-              <div class="publisher-field"><label for="publisher-category">Categoría</label><select id="publisher-category" name="category"><option value="">Selecciona una categoría</option><option>RPG</option><option>Tecnología</option><option>Combate</option><option>Construcción</option><option>Aventura</option><option>Survival</option></select></div>
-              <div class="publisher-field publisher-field-wide"><label for="publisher-description">Descripción</label><textarea id="publisher-description" name="description" rows="4" maxlength="2000" placeholder="Describe las características principales del proyecto"></textarea></div>
-              <div class="publisher-field"><label for="publisher-mc-version">Versión de Minecraft</label><input id="publisher-mc-version" name="mc_version" type="text" maxlength="64" placeholder="Ej. 1.21.x"></div>
-              <div class="publisher-field"><label for="publisher-type">Tipo de add-on</label><select id="publisher-type" name="addon_type"><option value="">Selecciona el tipo</option><option>Behavior Pack</option><option>Resource Pack</option><option>Behavior + Resource Pack</option><option>Mapas</option></select></div>
-              <div class="publisher-field"><label for="publisher-version">Versión del proyecto</label><input id="publisher-version" name="version" type="text" required maxlength="64" placeholder="Ej. 1.0.0"></div>
-              <div class="publisher-field publisher-field-wide"><label>Imagen principal</label><label class="drop-zone" for="publisher-image"><input id="publisher-image" name="image" type="file" accept="image/png,image/jpeg,image/webp"><span class="drop-icon" aria-hidden="true">＋</span><strong>Arrastra una imagen aquí</strong><small>PNG, JPG o WebP · máximo 5 MiB</small></label></div>
-              <div class="publisher-field publisher-field-wide"><label for="addon-file">Archivo del add-on</label><label class="drop-zone" for="addon-file"><input id="addon-file" name="addon_file" type="file" accept=".mcaddon,.mcpack,.zip,.mcworld"><span class="drop-icon" aria-hidden="true">↓</span><strong>Arrastra el archivo aquí</strong><small>.mcaddon, .mcpack, .zip o .mcworld · máximo 10 MiB</small></label></div>
-              <div class="publisher-field publisher-field-wide"><label for="publisher-download-url">URL de descarga alternativa</label><input id="publisher-download-url" name="download_url" type="url" placeholder="https://..." autocomplete="url"></div>
-              <div class="publisher-actions"><label class="terms"><input id="publisher-terms" type="checkbox" required><span>Acepto los términos de publicación y confirmo que tengo permiso para distribuir este contenido.</span></label><button class="button" type="submit">Enviar add-on</button><p id="publisher-status" class="publisher-status" role="status" aria-live="polite" hidden></p></div>
+              <div class="publisher-field"><label for="publisher-name">Nombre del Addon *</label><input id="publisher-name" name="name" type="text" maxlength="80" placeholder="Ej: Epic Structures" autocomplete="off"></div>
+              <div class="publisher-field"><label for="publisher-category">Categoría *</label><select id="publisher-category" name="category"><option value="">Selecciona una categoría</option><option>Construcción</option><option>Armas</option><option>Personajes</option><option>Objetos</option><option>Magia</option><option>RPG</option><option>Tecnología</option><option>Survival</option></select></div>
+              <div class="publisher-field publisher-field-wide"><label for="publisher-description">Descripción *</label><textarea id="publisher-description" name="description" rows="3" maxlength="2000" placeholder="Describe tu addon en detalle..."></textarea></div>
+              <div class="publisher-field"><label for="publisher-mc-version">Versión de Minecraft *</label><select id="publisher-mc-version" name="mc_version"><option value="">Selecciona la versión</option><option>1.21.x</option><option>1.20.x</option><option>1.19.x</option><option>1.26.x</option></select></div>
+              <div class="publisher-field"><label for="publisher-type">Tipo de Addon *</label><select id="publisher-type" name="addon_type"><option value="">Selecciona el tipo</option><option>Behavior Pack</option><option>Resource Pack</option><option>Behavior + Resource Pack</option><option>Mapas</option></select></div>
+              <div class="publisher-field" hidden><label for="publisher-addon-id">Add-on existente</label><select id="publisher-addon-id" name="addon_id"><option value="">Cargando add-ons…</option></select></div>
+              <div class="publisher-field" hidden><label for="publisher-new-addon-id">ID nuevo</label><input id="publisher-new-addon-id" name="new_addon_id" type="text" maxlength="64" pattern="[a-z0-9][a-z0-9-]*" placeholder="mi-nuevo-addon" autocomplete="off"></div>
+              <div class="publisher-field" hidden><label for="publisher-version">Versión del proyecto *</label><input id="publisher-version" name="version" type="text" required maxlength="64" value="1.0.0" placeholder="Ej. 1.0.0"></div>
+              <div class="publisher-field"><label for="publisher-image">Imagen Principal *</label><label class="drop-zone" for="publisher-image"><input id="publisher-image" name="image" type="file" accept="image/png,image/jpeg,image/webp"><span class="drop-icon" aria-hidden="true">▧</span><strong>Arrastra tu imagen aquí o haz clic para seleccionar</strong><small>Recomendado: 512x512 px, formato PNG o JPG</small></label></div>
+              <div class="publisher-field"><label for="addon-file">Archivo del Addon *</label><label class="drop-zone" for="addon-file"><input id="addon-file" name="addon_file" type="file" accept=".mcaddon,.mcpack,.zip,.mcworld"><span class="drop-icon" aria-hidden="true">↥</span><strong>Arrastra tu archivo aquí o haz clic para seleccionar</strong><small>Solo archivos .mcaddon o .zip</small></label></div>
+              <div class="publisher-field publisher-field-wide" hidden><label for="publisher-download-url">URL de descarga alternativa</label><input id="publisher-download-url" name="download_url" type="url" placeholder="https://..." autocomplete="url"></div>
+              <div class="publisher-actions"><label class="terms"><input id="publisher-terms" type="checkbox" required><span>Acepto los Términos y Condiciones y la Política de Contenido *</span></label><button class="button" type="submit">☁ Subir Addon</button><p id="publisher-status" class="publisher-status" role="status" aria-live="polite" hidden></p></div>
             </form>
           </section>
         </div>
 
         <aside class="sidebar" aria-label="Información del portal">
-          <section class="side-card"><h2><span aria-hidden="true">◆</span> Consejos de publicación</h2><div class="tip-list"><p><span>01</span><strong>Usa una portada clara</strong><small>Una imagen llamativa mejora la ficha.</small></p><p><span>02</span><strong>Describe la compatibilidad</strong><small>Indica la versión de Minecraft soportada.</small></p><p><span>03</span><strong>Comprueba el archivo</strong><small>Prueba la instalación antes de publicar.</small></p></div></section>
-          <section class="side-card"><h2><span aria-hidden="true">▦</span> Categorías populares</h2><div id="popular-categories" class="popular-categories"></div></section>
-          <section class="side-card stats-card"><h2><span aria-hidden="true">◈</span> Estadísticas del portal</h2><div class="stats-grid"><div><strong id="stat-projects">0</strong><span>Proyectos</span></div><div><strong id="stat-categories">0</strong><span>Categorías</span></div><div><strong id="stat-published">0</strong><span>Publicados</span></div></div></section>
+          <section class="side-card"><h2><span aria-hidden="true">💡</span> Consejos para un mejor Addon</h2><div class="tip-list"><p><span>✓</span><strong>Usa un nombre claro y descriptivo.</strong></p><p><span>✓</span><strong>Añade una imagen atractiva.</strong></p><p><span>✓</span><strong>Describe sus características.</strong></p><p><span>✓</span><strong>Selecciona bien la categoría.</strong></p><p><span>✓</span><strong>Asegurate de que funcione en la versión indicada.</strong></p></div></section>
+          <section class="side-card"><h2><span aria-hidden="true">★</span> Categorías Populares</h2><div id="popular-categories" class="popular-categories"></div></section>
+          <section class="side-card stats-card"><h2><span aria-hidden="true">▮</span> Estadísticas</h2><div class="stats-grid"><div><strong id="stat-projects">+10,000</strong><span>Addons</span></div><div><strong id="stat-categories">+2M</strong><span>Descargas</span></div><div><strong id="stat-published">+500</strong><span>Creadores</span></div></div></section>
         </aside>
       </div>
     </main>
 
     <footer class="site-footer">
       <div class="container footer-content">
-        <a class="brand footer-brand" href="./"><span class="brand-mark" aria-hidden="true"><span></span></span><span><strong>LUCK SEID</strong><small>LABS</small></span></a>
-        <nav class="footer-links" aria-label="Enlaces rápidos"><a href="#inicio">Inicio</a><a href="#catalogo">Add-ons</a><a href="#publicar">Publicar</a><a href="#cuenta">Cuenta</a></nav>
-        <div class="social-links" aria-label="Redes sociales"><a href="#" aria-label="Discord">DC</a><a href="#" aria-label="YouTube">YT</a><a href="#" aria-label="GitHub">GH</a></div>
-        <p class="copyright">© 2026 LUCK SEID LABS</p>
+        <a class="brand footer-brand" href="./"><span class="brand-mark" aria-hidden="true"><span></span></span><span><strong>Addon</strong><small>Craft</small></span></a>
+        <nav class="footer-links" aria-label="Enlaces rápidos"><a href="#inicio">Inicio</a><a href="#catalogo">Categorías</a><a href="#top">Top</a><a href="#">Términos y Condiciones</a><a href="#">Política de Privacidad</a><a href="#">Contacto</a></nav>
+        <div class="social-links" aria-label="Redes sociales"><a href="#" aria-label="YouTube">▶</a><a href="#" aria-label="Discord">◆</a><a href="#" aria-label="Twitter">♥</a><a href="#" aria-label="TikTok">♪</a></div>
       </div>
     </footer>
 

@@ -45,22 +45,21 @@ import { GOOGLE_CLIENT_ID } from "./src/google-config.js";
     const authenticated = Boolean(session && session.authenticated);
     if (elements.signedOut) elements.signedOut.hidden = authenticated;
     if (elements.signedIn) elements.signedIn.hidden = !authenticated;
-    if (elements.publisher) elements.publisher.hidden = !Boolean(session && session.canPublish);
     if (authenticated) {
       const gamertag = session.profile && session.profile.gamertag;
-      elements.session.textContent = gamertag
+      if (elements.session) elements.session.textContent = gamertag
         ? `Sesión activa · ${gamertag}`
         : "Sesión activa · Completa tu perfil para elegir un gamertag.";
-      elements.gamertag.value = session.profile.gamertag || "";
-      elements.displayName.value = session.profile.displayName || "";
-      if (session.profile.avatar) {
+      if (elements.gamertag) elements.gamertag.value = session.profile.gamertag || "";
+      if (elements.displayName) elements.displayName.value = session.profile.displayName || "";
+      if (session.profile.avatar && elements.avatarPreview) {
         elements.avatarPreview.src = session.profile.avatar;
         elements.avatarPreview.hidden = false;
-      } else {
+      } else if (elements.avatarPreview) {
         elements.avatarPreview.removeAttribute("src");
         elements.avatarPreview.hidden = true;
       }
-    } else {
+    } else if (elements.session) {
       elements.session.textContent = "Inicia sesión con Google para crear tu perfil.";
     }
     window.dispatchEvent(new CustomEvent("luck-auth-changed", { detail: { canPublish: Boolean(session && session.canPublish) } }));

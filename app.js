@@ -158,20 +158,18 @@
   }
 
   function populateSidebar() {
-    const counts = new Map();
-    for (const addon of addons) {
-      const category = asText(addon.category).trim();
-      if (category) counts.set(category, (counts.get(category) || 0) + 1);
-    }
-    const popular = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).slice(0, 5);
+    const popular = [
+      ["Addons de Estructuras", 0],
+      ["Addons de Armas", 0],
+      ["Addons de Mobs", 0],
+      ["Addons de Objetos", 0],
+      ["Addons de Magia", 0]
+    ];
     elements.popularCategories.replaceChildren();
     for (const [category, count] of popular) {
       const item = document.createElement("div");
       item.className = "popular-category";
       item.append(document.createTextNode(category));
-      const badge = document.createElement("span");
-      badge.textContent = String(count);
-      item.append(badge);
       item.addEventListener("click", () => {
         elements.category.value = category;
         renderCatalog();
@@ -183,9 +181,6 @@
     if (!popular.length) {
       elements.popularCategories.textContent = "Sin categorías disponibles.";
     }
-    elements.statProjects.textContent = String(addons.length);
-    elements.statCategories.textContent = String(counts.size);
-    elements.statPublished.textContent = String(addons.filter((addon) => addon.status === "Publicado").length);
   }
 
   function getDownloadType(downloadUrl) {

@@ -63,6 +63,7 @@
     const data = new FormData(form);
     const chosenFile = fileInput.files && fileInput.files[0];
     const chosenImage = imageInput.files && imageInput.files[0];
+    const addonName = String(data.get("name") || "").trim();
     if (!termsInput.checked) {
       setStatus("Acepta los términos de publicación antes de enviar.", "error");
       return;
@@ -78,7 +79,9 @@
       }
     }
     const typedId = String(data.get("new_addon_id") || "").trim().toLowerCase();
-    const addonId = typedId || String(data.get("addon_id") || "").trim();
+    const addonId = typedId || String(data.get("addon_id") || "").trim() ||
+      addonName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const payload = {
       addon_id: addonId,
       version: String(data.get("version") || "").trim(),
