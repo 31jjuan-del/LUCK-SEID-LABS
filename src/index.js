@@ -9,13 +9,13 @@ const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 const SESSION_MAX_AGE = 7 * 24 * 60 * 60;
 const SESSION_COOKIE = "__Host-luck_session";
 const PROFILE_FILE = "data/profiles.json";
+const SITE_ORIGIN = "https://31jjuan-del.github.io";
 
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    const allowedOrigin = env.ALLOWED_ORIGIN || "";
     const corsHeaders = {
-      "Access-Control-Allow-Origin": origin === allowedOrigin ? origin : "",
+      "Access-Control-Allow-Origin": origin === SITE_ORIGIN ? SITE_ORIGIN : "",
       "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Access-Control-Allow-Credentials": "true",
@@ -24,11 +24,11 @@ export default {
     };
 
     if (request.method === "OPTIONS") {
-      return origin === allowedOrigin && allowedOrigin
+      return origin === SITE_ORIGIN
         ? new Response(null, { status: 204, headers: corsHeaders })
         : jsonResponse({ error: "Solicitud no permitida." }, 403, corsHeaders);
     }
-    if (!allowedOrigin || origin !== allowedOrigin) {
+    if (origin !== SITE_ORIGIN) {
       return jsonResponse({ error: "Solicitud no permitida." }, 403, corsHeaders);
     }
 

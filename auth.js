@@ -198,10 +198,17 @@ import { GOOGLE_CLIENT_ID } from "./src/google-config.js";
   async function initialize() {
     try {
       await refreshSession();
-      loadGoogleIdentityServices();
     } catch (error) {
-      setStatus(elements.loginStatus, error instanceof Error ? error.message : "El servicio de cuenta no está disponible.", "error");
+      session = null;
+      renderSession();
+      const message = error instanceof TypeError
+        ? "No se pudo conectar al servicio de cuenta. Puedes intentar iniciar sesión con Google."
+        : error instanceof Error
+          ? error.message
+          : "El servicio de cuenta no está disponible.";
+      setStatus(elements.loginStatus, message, "error");
     }
+    loadGoogleIdentityServices();
   }
 
   window.LuckAuth = {
