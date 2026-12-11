@@ -10,147 +10,137 @@
     <script src="app.js" defer></script>
     <script src="auth.js" type="module"></script>
     <script src="publisher.js" defer></script>
-    <style>
-      .publisher-section { margin-top: 44px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
-      .account-section { margin-top: 30px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
-      .account-section h2 { margin: 0 0 8px; }
-      .account-description { margin: 0 0 20px; color: var(--muted); }
-      .account-layout { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 20px; align-items: start; }
-      .account-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-      .account-field { display: grid; gap: 6px; }
-      .account-field label { color: var(--muted); font-size: .85rem; }
-      .account-field input { width: 100%; min-height: 44px; padding: 10px 13px; color: var(--text); background: var(--background); border: 1px solid var(--border); border-radius: 10px; }
-      .account-field input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
-      .account-field-wide, .account-actions, .account-status { grid-column: 1 / -1; }
-      .account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-      .account-status, .account-session { margin: 0; color: var(--muted); }
-      .account-status.error, .account-session.error { color: #fecdd3; }
-      .account-status.success { color: #bbf7d0; }
-      .account-avatar { width: 112px; height: 112px; object-fit: cover; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 50%; }
-      .account-avatar[hidden] { display: none; }
-      .account-form button:disabled, .publisher-form button:disabled { opacity: .65; cursor: wait; }
-      .publisher-section h2 { margin: 0 0 8px; }
-      .publisher-description { margin: 0 0 20px; color: var(--muted); }
-      .publisher-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-      .publisher-field { display: grid; gap: 6px; }
-      .publisher-field label { color: var(--muted); font-size: .85rem; }
-      .publisher-field input, .publisher-field select { width: 100%; min-height: 44px; padding: 10px 13px; color: var(--text); background: var(--background); border: 1px solid var(--border); border-radius: 10px; }
-      .publisher-field input:focus, .publisher-field select:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
-      .publisher-field-wide, .publisher-actions, .publisher-status { grid-column: 1 / -1; }
-      .publisher-actions { display: flex; align-items: center; gap: 14px; }
-      .publisher-status { margin: 0; color: var(--muted); }
-      .publisher-status.error { color: #fecdd3; }
-      .publisher-status.success { color: #bbf7d0; }
-      @media (max-width: 600px) { .publisher-form, .account-form { grid-template-columns: 1fr; } .publisher-field-wide, .publisher-actions, .publisher-status, .account-field-wide, .account-actions, .account-status { grid-column: auto; } .publisher-actions, .account-actions { align-items: stretch; flex-direction: column; } .account-layout { grid-template-columns: 1fr; } }
-    </style>
   </head>
   <body>
     <header class="site-header">
       <div class="container header-content">
-        <a class="brand" href="./" aria-label="LUCK SEID LABS, inicio">LUCK SEID LABS</a>
-        <p class="header-subtitle">Add-ons, ideas y proyectos para Minecraft.</p>
-        <label class="search-label" for="search-input">Buscar proyectos</label>
-        <input id="search-input" class="search-input" type="search" placeholder="Busca por nombre, descripción o etiqueta…" autocomplete="off">
+        <a class="brand" href="./" aria-label="LUCK SEID LABS, inicio">
+          <span class="brand-mark" aria-hidden="true"><span></span></span>
+          <span><strong>LUCK SEID</strong><small>LABS</small></span>
+        </a>
+        <nav class="main-nav" aria-label="Navegación principal">
+          <a href="#inicio">Inicio</a>
+          <a href="#catalogo">Add-ons</a>
+          <a href="#publicar">Publicar</a>
+        </nav>
+        <div class="header-actions">
+          <label class="header-search" for="search-input">
+            <span aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="Buscar..." autocomplete="off">
+          </label>
+          <a class="button upload-button" href="#publicar">Subir add-on</a>
+          <a id="header-profile" class="profile-button" href="#cuenta" aria-label="Abrir perfil">
+            <span class="profile-avatar" aria-hidden="true">LS</span>
+            <span class="profile-label">Cuenta</span>
+          </a>
+        </div>
       </div>
     </header>
 
-    <main class="container main-content">
-      <section class="catalog-section" aria-labelledby="catalog-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">CATÁLOGO</p>
-            <h1 id="catalog-title">Add-ons y proyectos</h1>
+    <main id="inicio">
+      <section class="hero">
+        <div class="container hero-content">
+          <div class="hero-copy">
+            <p class="eyebrow">PORTAL DE ADD-ONS</p>
+            <h1>Explora, crea y comparte experiencias de <span>Minecraft</span></h1>
+            <p>Descubre proyectos experimentales, herramientas y contenido creado por la comunidad de LUCK SEID LABS.</p>
+            <div class="hero-actions">
+              <a class="button" href="#catalogo">Explorar add-ons</a>
+              <a class="button button-secondary" href="#publicar">Publicar proyecto</a>
+            </div>
           </div>
-          <div class="filters" aria-label="Filtros del catálogo">
-            <label for="category-filter">Categoría</label>
-            <select id="category-filter">
-              <option value="">Todas</option>
-            </select>
-            <label for="status-filter">Estado</label>
-            <select id="status-filter">
-              <option value="">Todos</option>
-              <option value="En desarrollo">En desarrollo</option>
-              <option value="Beta">Beta</option>
-              <option value="Publicado">Publicado</option>
-              <option value="Archivado">Archivado</option>
-            </select>
+          <div class="hero-art" aria-hidden="true">
+            <div class="portal-frame"><div class="portal-core"></div></div>
+            <span class="block block-one"></span><span class="block block-two"></span><span class="block block-three"></span>
           </div>
         </div>
-
-        <p id="status-message" class="status-message" role="status" aria-live="polite" hidden></p>
-        <div id="addons-grid" class="addons-grid" aria-live="polite"></div>
       </section>
 
-      <section class="account-section" aria-labelledby="account-title">
-        <h2 id="account-title">Tu perfil</h2>
-        <p id="account-session" class="account-session" role="status" aria-live="polite">Inicia sesión con Google para crear tu perfil.</p>
-        <div id="account-signed-out">
-          <div id="google-sign-in"></div>
-          <p id="account-login-status" class="account-status" role="status" aria-live="polite" hidden></p>
-        </div>
-        <div id="account-signed-in" hidden>
-          <p class="account-description">Edita el gamertag, el nombre visible y la foto de tu perfil.</p>
-          <div class="account-layout">
-            <form id="profile-form" class="account-form">
-              <div class="account-field">
-                <label for="profile-gamertag">Gamertag (3-24 caracteres)</label>
-                <input id="profile-gamertag" name="gamertag" type="text" minlength="3" maxlength="24" required autocomplete="nickname">
+      <div class="container page-layout">
+        <div class="content-column">
+          <section id="catalogo" class="catalog-section" aria-labelledby="catalog-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">CATÁLOGO</p><h2 id="catalog-title">Add-ons destacados</h2></div>
+              <div class="filters" aria-label="Filtros del catálogo">
+                <label for="category-filter" class="sr-only">Categoría</label>
+                <select id="category-filter"><option value="">Todas las categorías</option></select>
+                <label for="status-filter" class="sr-only">Estado</label>
+                <select id="status-filter">
+                  <option value="">Todos los estados</option>
+                  <option value="En desarrollo">En desarrollo</option>
+                  <option value="Beta">Beta</option>
+                  <option value="Publicado">Publicado</option>
+                  <option value="Archivado">Archivado</option>
+                </select>
               </div>
-              <div class="account-field">
-                <label for="profile-display-name">Nombre visible (máximo 48 caracteres)</label>
-                <input id="profile-display-name" name="displayName" type="text" maxlength="48" required autocomplete="name">
+            </div>
+            <p id="status-message" class="status-message" role="status" aria-live="polite" hidden></p>
+            <div id="addons-grid" class="addons-grid" aria-live="polite"></div>
+          </section>
+
+          <section id="cuenta" class="account-section" aria-labelledby="account-title">
+            <div class="section-heading compact"><div><p class="eyebrow">CUENTA</p><h2 id="account-title">Tu perfil</h2></div></div>
+            <p id="account-session" class="account-session" role="status" aria-live="polite">Inicia sesión con Google para crear tu perfil.</p>
+            <div id="account-signed-out">
+              <div id="google-sign-in"></div>
+              <p id="account-login-status" class="account-status" role="status" aria-live="polite" hidden></p>
+            </div>
+            <div id="account-signed-in" hidden>
+              <p class="account-description">Edita el gamertag, el nombre visible y la foto de tu perfil.</p>
+              <div class="account-layout">
+                <form id="profile-form" class="account-form">
+                  <div class="account-field"><label for="profile-gamertag">Gamertag</label><input id="profile-gamertag" name="gamertag" type="text" minlength="3" maxlength="24" required autocomplete="nickname"></div>
+                  <div class="account-field"><label for="profile-display-name">Nombre visible</label><input id="profile-display-name" name="displayName" type="text" maxlength="48" required autocomplete="name"></div>
+                  <div class="account-field account-field-wide"><label for="profile-avatar">Foto de perfil (PNG, JPEG o WebP; máximo 2 MiB)</label><input id="profile-avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp"></div>
+                  <div class="account-actions">
+                    <button class="button" type="submit">Guardar perfil</button>
+                    <button id="account-sign-out" class="button button-secondary" type="button">Cerrar sesión</button>
+                    <p id="profile-status" class="account-status" role="status" aria-live="polite" hidden></p>
+                  </div>
+                </form>
+                <img id="profile-avatar-preview" class="account-avatar" alt="Foto de perfil" hidden>
               </div>
-              <div class="account-field account-field-wide">
-                <label for="profile-avatar">Foto de perfil (PNG, JPEG o WebP; máximo 2 MiB)</label>
-                <input id="profile-avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp">
-              </div>
-              <div class="account-actions">
-                <button class="button" type="submit">Guardar perfil</button>
-                <button id="account-sign-out" class="button card-button" type="button">Cerrar sesión</button>
-                <p id="profile-status" class="account-status" role="status" aria-live="polite" hidden></p>
-              </div>
+            </div>
+          </section>
+
+          <section id="publicar" class="publisher-section" aria-labelledby="publisher-title" hidden>
+            <div class="publisher-heading">
+              <div><p class="eyebrow">PUBLICADOR</p><h2 id="publisher-title">Subir un add-on</h2></div>
+              <span class="verified-badge">Cuenta verificada</span>
+            </div>
+            <p class="publisher-description">Completa los datos del proyecto. El envío se procesa mediante el flujo seguro del portal.</p>
+            <form id="publisher-form" class="publisher-form">
+              <div class="publisher-field"><label for="publisher-addon-id">Add-on existente</label><select id="publisher-addon-id" name="addon_id"><option value="">Cargando add-ons…</option></select></div>
+              <div class="publisher-field"><label for="publisher-new-addon-id">ID nuevo</label><input id="publisher-new-addon-id" name="new_addon_id" type="text" maxlength="64" pattern="[a-z0-9][a-z0-9-]*" placeholder="mi-nuevo-addon" autocomplete="off"></div>
+              <div class="publisher-field"><label for="publisher-name">Nombre del add-on</label><input id="publisher-name" name="name" type="text" maxlength="80" placeholder="Nombre visible"></div>
+              <div class="publisher-field"><label for="publisher-category">Categoría</label><select id="publisher-category" name="category"><option value="">Selecciona una categoría</option><option>RPG</option><option>Tecnología</option><option>Combate</option><option>Construcción</option><option>Aventura</option><option>Survival</option></select></div>
+              <div class="publisher-field publisher-field-wide"><label for="publisher-description">Descripción</label><textarea id="publisher-description" name="description" rows="4" maxlength="2000" placeholder="Describe las características principales del proyecto"></textarea></div>
+              <div class="publisher-field"><label for="publisher-mc-version">Versión de Minecraft</label><input id="publisher-mc-version" name="mc_version" type="text" maxlength="64" placeholder="Ej. 1.21.x"></div>
+              <div class="publisher-field"><label for="publisher-type">Tipo de add-on</label><select id="publisher-type" name="addon_type"><option value="">Selecciona el tipo</option><option>Behavior Pack</option><option>Resource Pack</option><option>Behavior + Resource Pack</option><option>Mapas</option></select></div>
+              <div class="publisher-field"><label for="publisher-version">Versión del proyecto</label><input id="publisher-version" name="version" type="text" required maxlength="64" placeholder="Ej. 1.0.0"></div>
+              <div class="publisher-field publisher-field-wide"><label>Imagen principal</label><label class="drop-zone" for="publisher-image"><input id="publisher-image" name="image" type="file" accept="image/png,image/jpeg,image/webp"><span class="drop-icon" aria-hidden="true">＋</span><strong>Arrastra una imagen aquí</strong><small>PNG, JPG o WebP · máximo 5 MiB</small></label></div>
+              <div class="publisher-field publisher-field-wide"><label for="addon-file">Archivo del add-on</label><label class="drop-zone" for="addon-file"><input id="addon-file" name="addon_file" type="file" accept=".mcaddon,.mcpack,.zip,.mcworld"><span class="drop-icon" aria-hidden="true">↓</span><strong>Arrastra el archivo aquí</strong><small>.mcaddon, .mcpack, .zip o .mcworld · máximo 10 MiB</small></label></div>
+              <div class="publisher-field publisher-field-wide"><label for="publisher-download-url">URL de descarga alternativa</label><input id="publisher-download-url" name="download_url" type="url" placeholder="https://..." autocomplete="url"></div>
+              <div class="publisher-actions"><label class="terms"><input id="publisher-terms" type="checkbox" required><span>Acepto los términos de publicación y confirmo que tengo permiso para distribuir este contenido.</span></label><button class="button" type="submit">Enviar add-on</button><p id="publisher-status" class="publisher-status" role="status" aria-live="polite" hidden></p></div>
             </form>
-            <img id="profile-avatar-preview" class="account-avatar" alt="Foto de perfil" hidden>
-          </div>
+          </section>
         </div>
-      </section>
 
-      <section id="publisher-section" class="publisher-section" aria-labelledby="publisher-title" hidden>
-        <h2 id="publisher-title">Publicar actualización de add-on</h2>
-        <p class="publisher-description">La actualización se procesará mediante el flujo de publicación habitual.</p>
-        <form id="publisher-form" class="publisher-form">
-          <div class="publisher-field">
-            <label for="publisher-addon-id">Add-on existente (opcional)</label>
-            <select id="publisher-addon-id" name="addon_id">
-              <option value="">Cargando add-ons…</option>
-            </select>
-          </div>
-          <div class="publisher-field">
-            <label for="publisher-new-addon-id">O escribe un addon_id nuevo</label>
-            <input id="publisher-new-addon-id" name="new_addon_id" type="text" maxlength="64" pattern="[a-z0-9][a-z0-9-]*" placeholder="mi-nuevo-addon" autocomplete="off">
-          </div>
-          <div class="publisher-field">
-            <label for="publisher-version">Versión</label>
-            <input id="publisher-version" name="version" type="text" required maxlength="64" placeholder="p. ej. 1.0.0">
-          </div>
-          <div class="publisher-field publisher-field-wide">
-            <label for="addon-file">Archivo del add-on (.mcaddon, .mcpack, .zip o .mcworld)</label>
-            <input id="addon-file" name="addon_file" type="file" accept=".mcaddon,.mcpack,.zip,.mcworld">
-          </div>
-          <div class="publisher-field publisher-field-wide">
-            <label for="publisher-download-url">URL de descarga</label>
-            <input id="publisher-download-url" name="download_url" type="text" placeholder="https://…" autocomplete="url">
-          </div>
-          <div class="publisher-actions">
-            <button class="button" type="submit">Enviar actualización</button>
-            <p id="publisher-status" class="publisher-status" role="status" aria-live="polite" hidden></p>
-          </div>
-        </form>
-      </section>
+        <aside class="sidebar" aria-label="Información del portal">
+          <section class="side-card"><h2><span aria-hidden="true">◆</span> Consejos de publicación</h2><div class="tip-list"><p><span>01</span><strong>Usa una portada clara</strong><small>Una imagen llamativa mejora la ficha.</small></p><p><span>02</span><strong>Describe la compatibilidad</strong><small>Indica la versión de Minecraft soportada.</small></p><p><span>03</span><strong>Comprueba el archivo</strong><small>Prueba la instalación antes de publicar.</small></p></div></section>
+          <section class="side-card"><h2><span aria-hidden="true">▦</span> Categorías populares</h2><div id="popular-categories" class="popular-categories"></div></section>
+          <section class="side-card stats-card"><h2><span aria-hidden="true">◈</span> Estadísticas del portal</h2><div class="stats-grid"><div><strong id="stat-projects">0</strong><span>Proyectos</span></div><div><strong id="stat-categories">0</strong><span>Categorías</span></div><div><strong id="stat-published">0</strong><span>Publicados</span></div></div></section>
+        </aside>
+      </div>
     </main>
 
     <footer class="site-footer">
-      <div class="container"><p>LUCK SEID LABS <span aria-hidden="true">·</span> Proyectos en desarrollo</p></div>
+      <div class="container footer-content">
+        <a class="brand footer-brand" href="./"><span class="brand-mark" aria-hidden="true"><span></span></span><span><strong>LUCK SEID</strong><small>LABS</small></span></a>
+        <nav class="footer-links" aria-label="Enlaces rápidos"><a href="#inicio">Inicio</a><a href="#catalogo">Add-ons</a><a href="#publicar">Publicar</a><a href="#cuenta">Cuenta</a></nav>
+        <div class="social-links" aria-label="Redes sociales"><a href="#" aria-label="Discord">DC</a><a href="#" aria-label="YouTube">YT</a><a href="#" aria-label="GitHub">GH</a></div>
+        <p class="copyright">© 2026 LUCK SEID LABS</p>
+      </div>
     </footer>
 
     <dialog id="detail-modal" class="detail-modal" aria-labelledby="modal-title" aria-describedby="modal-description">

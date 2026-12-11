@@ -21,7 +21,12 @@
     requirements: document.querySelector("#requirements-list"),
     installation: document.querySelector("#installation-list"),
     changelog: document.querySelector("#changelog-list"),
-    download: document.querySelector("#download-btn")
+    download: document.querySelector("#download-btn"),
+    popularCategories: document.querySelector("#popular-categories"),
+    statProjects: document.querySelector("#stat-projects"),
+    statCategories: document.querySelector("#stat-categories"),
+    statPublished: document.querySelector("#stat-published"),
+    headerProfile: document.querySelector("#header-profile")
   };
 
   const VALID_LOCAL_DOWNLOAD = /^\.\/assets\/downloads\/[a-z0-9][a-z0-9._-]*\.mcaddon$/;
@@ -152,6 +157,37 @@
     for (const category of categories) elements.category.add(new Option(category, category));
   }
 
+  function populateSidebar() {
+    const counts = new Map();
+    for (const addon of addons) {
+      const category = asText(addon.category).trim();
+      if (category) counts.set(category, (counts.get(category) || 0) + 1);
+    }
+    const popular = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).slice(0, 5);
+    elements.popularCategories.replaceChildren();
+    for (const [category, count] of popular) {
+      const item = document.createElement("div");
+      item.className = "popular-category";
+      item.append(document.createTextNode(category));
+      const badge = document.createElement("span");
+      badge.textContent = String(count);
+      item.append(badge);
+      item.addEventListener("click", () => {
+        elements.category.value = category;
+        renderCatalog();
+        document.querySelector("#catalogo").scrollIntoView({ behavior: "smooth" });
+      });
+      item.style.cursor = "pointer";
+      elements.popularCategories.append(item);
+    }
+    if (!popular.length) {
+      elements.popularCategories.textContent = "Sin categorías disponibles.";
+    }
+    elements.statProjects.textContent = String(addons.length);
+    elements.statCategories.textContent = String(counts.size);
+    elements.statPublished.textContent = String(addons.filter((addon) => addon.status === "Publicado").length);
+  }
+
   function getDownloadType(downloadUrl) {
     const url = downloadUrl.trim();
 
@@ -242,6 +278,7 @@
       if (!Array.isArray(data)) throw new Error("El archivo de datos no contiene un arreglo JSON.");
       addons = data.filter((addon) => addon && typeof addon === "object" && !Array.isArray(addon));
       populateCategories();
+      populateSidebar();
       renderCatalog();
     } catch (error) {
       console.error("No se pudo cargar el catálogo de add-ons:", error);
@@ -266,6 +303,19 @@
   });
   elements.download.addEventListener("click", (event) => {
     if (elements.download.getAttribute("aria-disabled") === "true") event.preventDefault();
+  });
+  window.addEventListener("luck-auth-changed", () => {
+    const session = window.LuckAuth?.getSession();
+    const profile = session?.profile;
+    const label = elements.headerProfile.querySelector(".profile-label");
+    const avatar = elements.headerProfile.querySelector(".profile-avatar");
+    if (session?.authenticated && profile) {
+      label.textContent = profile.gamertag || profile.displayName || "Perfil";
+      avatar.textContent = String(profile.gamertag || profile.displayName || "LS").slice(0, 2).toUpperCase();
+    } else {
+      label.textContent = "Cuenta";
+      avatar.textContent = "LS";
+    }
   });
 
   loadAddons();

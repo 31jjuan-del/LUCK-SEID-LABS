@@ -17,7 +17,7 @@ import { GOOGLE_CLIENT_ID } from "./src/google-config.js";
     avatarInput: document.querySelector("#profile-avatar"),
     avatarPreview: document.querySelector("#profile-avatar-preview"),
     profileStatus: document.querySelector("#profile-status"),
-    publisher: document.querySelector("#publisher-section")
+    publisher: document.querySelector("#publicar")
   };
   let session = null;
   let googleScriptReady = false;
@@ -43,9 +43,9 @@ import { GOOGLE_CLIENT_ID } from "./src/google-config.js";
 
   function renderSession() {
     const authenticated = Boolean(session && session.authenticated);
-    elements.signedOut.hidden = authenticated;
-    elements.signedIn.hidden = !authenticated;
-    elements.publisher.hidden = !Boolean(session && session.canPublish);
+    if (elements.signedOut) elements.signedOut.hidden = authenticated;
+    if (elements.signedIn) elements.signedIn.hidden = !authenticated;
+    if (elements.publisher) elements.publisher.hidden = !Boolean(session && session.canPublish);
     if (authenticated) {
       const gamertag = session.profile && session.profile.gamertag;
       elements.session.textContent = gamertag

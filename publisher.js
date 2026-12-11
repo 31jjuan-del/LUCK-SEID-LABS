@@ -9,6 +9,8 @@
   const submitButton = form.querySelector('button[type="submit"]');
   const newIdInput = document.querySelector("#publisher-new-addon-id");
   const fileInput = document.querySelector("#addon-file");
+  const imageInput = document.querySelector("#publisher-image");
+  const termsInput = document.querySelector("#publisher-terms");
 
   newIdInput.addEventListener("input", () => {
     newIdInput.value = newIdInput.value.toLowerCase();
@@ -60,6 +62,21 @@
 
     const data = new FormData(form);
     const chosenFile = fileInput.files && fileInput.files[0];
+    const chosenImage = imageInput.files && imageInput.files[0];
+    if (!termsInput.checked) {
+      setStatus("Acepta los términos de publicación antes de enviar.", "error");
+      return;
+    }
+    if (chosenImage) {
+      if (chosenImage.size > 5 * 1024 * 1024) {
+        setStatus("La imagen principal no puede superar 5 MiB.", "error");
+        return;
+      }
+      if (!["image/png", "image/jpeg", "image/webp"].includes(chosenImage.type)) {
+        setStatus("La imagen principal debe ser PNG, JPEG o WebP.", "error");
+        return;
+      }
+    }
     const typedId = String(data.get("new_addon_id") || "").trim().toLowerCase();
     const addonId = typedId || String(data.get("addon_id") || "").trim();
     const payload = {
@@ -126,6 +143,36 @@
       submitButton.disabled = false;
     }
   });
+
+  for (const input of [imageInput, fileInput]) {
+    const zone = input.closest(".drop-zone");
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      if (file) {
+        const strong = zone.querySelector("strong");
+        const small = zone.querySelector("small");
+        strong.textContent = file.name;
+        small.textContent = `${Math.max(1, Math.round(file.size / 1024))} KiB seleccionado`;
+      }
+    });
+    ["dragenter", "dragover"].forEach((type) => {
+      zone.addEventListener(type, (event) => {
+        event.preventDefault();
+        zone.classList.add("dragging");
+      });
+    });
+    ["dragleave", "drop"].forEach((type) => {
+      zone.addEventListener(type, (event) => {
+        event.preventDefault();
+        zone.classList.remove("dragging");
+      });
+    });
+    zone.addEventListener("drop", (event) => {
+      if (!event.dataTransfer?.files?.length) return;
+      input.files = event.dataTransfer.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
 
   loadAddonIds();
 })();
