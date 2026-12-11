@@ -2,6 +2,8 @@
   "use strict";
 
   const PUBLISHER_ENDPOINT = "https://luck-seid-publisher.juanjosehurtadonaranjo31.workers.dev";
+  const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+  const MAX_REQUEST_BODY_BYTES = 15 * 1024 * 1024;
   const form = document.querySelector("#publisher-form");
   const addonSelect = document.querySelector("#publisher-addon-id");
   const status = document.querySelector("#publisher-status");
@@ -77,6 +79,10 @@
       return;
     }
     if (chosenFile) {
+      if (chosenFile.size > MAX_UPLOAD_BYTES) {
+        setStatus("El archivo no puede superar 10 MiB.", "error");
+        return;
+      }
       const extension = chosenFile.name.toLowerCase().match(/\.[^.]+$/)?.[0];
       if (![".mcaddon", ".mcpack", ".zip", ".mcworld"].includes(extension)) {
         setStatus("El archivo debe ser .mcaddon, .mcpack, .zip o .mcworld.", "error");
@@ -94,6 +100,10 @@
     submitButton.disabled = true;
     setStatus("Enviando solicitud…");
     try {
+      const requestBody = JSON.stringify(payload);
+      if (new TextEncoder().encode(requestBody).byteLength > MAX_REQUEST_BODY_BYTES) {
+        throw new Error("La solicitud no puede superar 15 MiB.");
+      }
       const response = await fetch(PUBLISHER_ENDPOINT, {
         method: "POST",
         headers: {
@@ -101,7 +111,7 @@
           "Accept": "application/json",
           "Authorization": `Bearer ${adminKey}`
         },
-        body: JSON.stringify(payload),
+        body: requestBody,
         credentials: "omit",
         cache: "no-store"
       });

@@ -1,5 +1,6 @@
 const ALLOWED_EXTENSIONS = new Set([".mcaddon", ".mcpack", ".zip", ".mcworld"]);
-const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_REQUEST_BODY_BYTES = 15 * 1024 * 1024;
 const OWNER = "31jjuan-del";
 const REPO = "LUCK-SEID-LABS";
 const BRANCH = "main";
@@ -31,10 +32,21 @@ export default {
     }
     if (!env.GITHUB_TOKEN) return jsonResponse({ error: "Falta configurar GITHUB_TOKEN en el Worker." }, 500, corsHeaders);
 
+    const contentLength = request.headers.get("Content-Length");
+    if (contentLength !== null && !/^\d+$/.test(contentLength)) {
+      return jsonResponse({ error: "Content-Length inválido." }, 400, corsHeaders);
+    }
+    if (contentLength !== null && Number(contentLength) > MAX_REQUEST_BODY_BYTES) {
+      return jsonResponse({ error: "Solicitud demasiado grande. El cuerpo no puede superar 15 MiB." }, 413, corsHeaders);
+    }
+
     let body;
     try {
-      body = await request.json();
-    } catch {
+      body = JSON.parse(await readRequestBody(request, MAX_REQUEST_BODY_BYTES));
+    } catch (error) {
+      if (error instanceof RequestTooLargeError) {
+        return jsonResponse({ error: "Solicitud demasiado grande. El cuerpo no puede superar 15 MiB." }, 413, corsHeaders);
+      }
       return jsonResponse({ error: "JSON inválido." }, 400, corsHeaders);
     }
 
@@ -58,9 +70,12 @@ export default {
     if (fileBase64) {
       const safeName = sanitizeDownloadFilename(rawFileName);
       if (!safeName) return jsonResponse({ error: "Nombre o extensión de archivo no permitido." }, 400, corsHeaders);
+      if (fileBase64.length > Math.ceil(MAX_UPLOAD_BYTES / 3) * 4) {
+        return jsonResponse({ error: "El archivo no puede superar 10 MiB." }, 413, corsHeaders);
+      }
       const byteLength = base64ByteLength(fileBase64);
       if (byteLength === null || byteLength > MAX_UPLOAD_BYTES) {
-        return jsonResponse({ error: "El archivo debe ser Base64 válido y no superar 20 MiB." }, 413, corsHeaders);
+        return jsonResponse({ error: "El archivo debe ser Base64 válido y no superar 10 MiB." }, 413, corsHeaders);
       }
 
       const repoPath = `assets/downloads/${safeName}`;
@@ -95,6 +110,38 @@ export default {
   }
 };
 
+class RequestTooLargeError extends Error {}
+
+async function readRequestBody(request, maxBytes) {
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        throw new RequestTooLargeError();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
+}
+
 function sanitizeDownloadFilename(name) {
   const base = name.split(/[\\/]/).pop().toLowerCase();
   const clean = base.replace(/[^a-z0-9._-]/g, "-").replace(/-+/g, "-");
@@ -103,8 +150,13 @@ function sanitizeDownloadFilename(name) {
 }
 
 function base64ByteLength(value) {
-  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) return null;
+  if (value.length % 4 !== 0) return null;
   const padding = value.endsWith("==") ? 2 : value.endsWith("=") ? 1 : 0;
+  const contentLength = value.length - padding;
+  if (value.slice(0, contentLength).includes("=")) return null;
+  for (let offset = 0; offset < contentLength; offset += 8192) {
+    if (!/^[A-Za-z0-9+/]*$/.test(value.slice(offset, Math.min(offset + 8192, contentLength)))) return null;
+  }
   return value.length * 3 / 4 - padding;
 }
 
