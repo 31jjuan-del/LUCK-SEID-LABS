@@ -30,6 +30,9 @@
   };
 
   const VALID_LOCAL_DOWNLOAD = /^\.\/assets\/downloads\/[a-z0-9][a-z0-9._-]*\.mcaddon$/;
+  const DOWNLOAD_COUNTS_KEY = "luck-seid-download-counts";
+  let downloadCounts = {};
+  let creatorsCount = 0;
   let addons = [];
   let lastFocusedElement = null;
 
@@ -45,6 +48,30 @@
 
   function asList(value) {
     return Array.isArray(value) ? value.filter((item) => typeof item === "string" && item.trim()) : [];
+  }
+
+  function readDownloadCounts() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DOWNLOAD_COUNTS_KEY) || "{}");
+      downloadCounts = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+    } catch {
+      downloadCounts = {};
+    }
+  }
+
+  function getDownloadCount(addon) {
+    const stored = Number(downloadCounts[addon.id]);
+    const base = Number(addon.downloads);
+    return (Number.isFinite(stored) && stored > 0 ? stored : 0) +
+      (Number.isFinite(base) && base > 0 ? base : 0);
+  }
+
+  function updatePortalStats() {
+    const projectCount = addons.filter((addon) => typeof addon.title === "string" && addon.title.trim()).length;
+    const downloadCount = addons.reduce((total, addon) => total + getDownloadCount(addon), 0);
+    if (elements.statProjects) elements.statProjects.textContent = String(projectCount);
+    if (elements.statCategories) elements.statCategories.textContent = String(downloadCount);
+    if (elements.statPublished) elements.statPublished.textContent = String(creatorsCount);
   }
 
   function addText(parent, tagName, className, text) {
@@ -111,6 +138,7 @@
     meta.className = "card-meta";
     addText(meta, "span", "", `Versión ${asText(addon.version, "—")}`);
     addText(meta, "span", "", `Minecraft ${asText(addon.mcVersion, "Por confirmar")}`);
+    addText(meta, "span", "", `${getDownloadCount(addon)} descargas`);
     content.append(meta);
     addText(content, "p", "card-summary", asText(addon.summary, "Descripción pendiente."));
 
@@ -158,18 +186,20 @@
   }
 
   function populateSidebar() {
-    const popular = [
-      ["Addons de Estructuras", 0],
-      ["Addons de Armas", 0],
-      ["Addons de Mobs", 0],
-      ["Addons de Objetos", 0],
-      ["Addons de Magia", 0]
-    ];
+    const counts = new Map();
+    for (const addon of addons) {
+      const category = asText(addon.category).trim();
+      if (category) counts.set(category, (counts.get(category) || 0) + 1);
+    }
+    const popular = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).slice(0, 5);
     elements.popularCategories.replaceChildren();
     for (const [category, count] of popular) {
       const item = document.createElement("div");
       item.className = "popular-category";
       item.append(document.createTextNode(category));
+      const countNode = document.createElement("span");
+      countNode.textContent = String(count);
+      item.append(countNode);
       item.addEventListener("click", () => {
         elements.category.value = category;
         renderCatalog();
@@ -224,6 +254,7 @@
 
     if (downloadType) {
       elements.download.href = downloadUrl;
+      elements.download.dataset.addonId = asText(addon.id);
       elements.download.textContent = "Descargar";
       elements.download.setAttribute("aria-disabled", "false");
       elements.download.removeAttribute("tabindex");
@@ -267,14 +298,25 @@
   async function loadAddons() {
     setMessage("Cargando proyectos…");
     try {
-      const response = await fetch("./data/addons.json", { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error(`El servidor respondió con HTTP ${response.status}.`);
-      const data = await response.json();
+      const [addonsResponse, profilesResponse] = await Promise.all([
+        fetch("./data/addons.json", { headers: { Accept: "application/json" } }),
+        fetch("./data/profiles.json", { headers: { Accept: "application/json" } })
+      ]);
+      if (!addonsResponse.ok) throw new Error(`El servidor respondió con HTTP ${addonsResponse.status}.`);
+      const data = await addonsResponse.json();
       if (!Array.isArray(data)) throw new Error("El archivo de datos no contiene un arreglo JSON.");
       addons = data.filter((addon) => addon && typeof addon === "object" && !Array.isArray(addon));
+      if (profilesResponse.ok) {
+        const profiles = await profilesResponse.json();
+        creatorsCount = Array.isArray(profiles) ? profiles.filter((profile) => profile && typeof profile.id === "string").length : 0;
+      } else {
+        creatorsCount = 0;
+      }
+      readDownloadCounts();
       populateCategories();
       populateSidebar();
       renderCatalog();
+      updatePortalStats();
     } catch (error) {
       console.error("No se pudo cargar el catálogo de add-ons:", error);
       elements.grid.replaceChildren();
@@ -298,19 +340,48 @@
   });
   elements.download.addEventListener("click", (event) => {
     if (elements.download.getAttribute("aria-disabled") === "true") event.preventDefault();
+    else {
+      const addonId = elements.download.dataset.addonId;
+      if (addonId) {
+        downloadCounts[addonId] = (Number(downloadCounts[addonId]) || 0) + 1;
+        try {
+          localStorage.setItem(DOWNLOAD_COUNTS_KEY, JSON.stringify(downloadCounts));
+        } catch {
+          // The browser can still show the in-memory count for this session.
+        }
+        updatePortalStats();
+        elements.download.textContent = "Descarga iniciada";
+        window.setTimeout(() => {
+          elements.download.textContent = "Descargar";
+        }, 1600);
+      }
+    }
   });
   window.addEventListener("luck-auth-changed", () => {
     const session = window.LuckAuth?.getSession();
     const profile = session?.profile;
-    const label = elements.headerProfile.querySelector(".profile-label");
-    const avatar = elements.headerProfile.querySelector(".profile-avatar");
+    const label = elements.headerProfile?.querySelector(".profile-label");
+    const avatar = elements.headerProfile?.querySelector(".profile-avatar");
     if (session?.authenticated && profile) {
-      label.textContent = profile.gamertag || profile.displayName || "Perfil";
-      avatar.textContent = String(profile.gamertag || profile.displayName || "LS").slice(0, 2).toUpperCase();
+      if (label) label.textContent = profile.gamertag || profile.displayName || "Perfil";
+      if (avatar) avatar.textContent = String(profile.gamertag || profile.displayName || "LS").slice(0, 2).toUpperCase();
     } else {
-      label.textContent = "Cuenta";
-      avatar.textContent = "LS";
+      if (label) label.textContent = "Cuenta";
+      if (avatar) avatar.textContent = "LS";
     }
+  });
+
+  function syncView() {
+    document.body.dataset.view = location.hash === "#catalogo" ? "catalog" : "publish";
+  }
+  window.addEventListener("hashchange", syncView);
+  syncView();
+
+  document.querySelectorAll("[data-sort='top']").forEach((link) => {
+    link.addEventListener("click", () => {
+      addons.sort((a, b) => getDownloadCount(b) - getDownloadCount(a));
+      renderCatalog();
+    });
   });
 
   loadAddons();

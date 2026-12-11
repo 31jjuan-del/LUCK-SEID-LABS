@@ -310,6 +310,9 @@ img { max-width: 100%; }
 .catalog-section:target, .account-section:target { display: block; }
 .catalog-section { grid-column: 1; }
 .account-section { grid-column: 1; }
+body[data-view="catalog"] .publisher-section { display: none; }
+body[data-view="catalog"] .catalog-section { display: block; }
+body[data-view="publish"] .catalog-section { display: none; }
 
 .publisher-section { margin: 0; padding: 16px 16px 14px; background: #11182d; border: 1px solid rgba(151, 171, 219, .13); border-radius: 7px; }
 .publisher-heading { display: flex; align-items: flex-start; justify-content: flex-start; margin-bottom: 12px; }
