@@ -1,3 +1,5 @@
+import { GOOGLE_CLIENT_ID } from "./google-config.js";
+
 const OWNER = "31jjuan-del";
 const REPO = "LUCK-SEID-LABS";
 const BRANCH = "main";
@@ -31,10 +33,6 @@ export default {
     }
 
     const url = new URL(request.url);
-    if (url.pathname === "/auth/config" && request.method === "GET") {
-      if (!env.GOOGLE_CLIENT_ID) return jsonResponse({ error: "Inicio de sesión no disponible." }, 503, corsHeaders);
-      return jsonResponse({ clientId: env.GOOGLE_CLIENT_ID }, 200, corsHeaders);
-    }
     if (url.pathname === "/auth/google" && request.method === "POST") {
       return handleGoogleLogin(request, env, corsHeaders);
     }
@@ -74,7 +72,7 @@ export default {
 };
 
 async function handleGoogleLogin(request, env, corsHeaders) {
-  if (!env.GOOGLE_CLIENT_ID || !hasStrongSessionSecret(env.SESSION_SECRET)) {
+  if (!hasStrongSessionSecret(env.SESSION_SECRET)) {
     return jsonResponse({ error: "Inicio de sesión no disponible." }, 503, corsHeaders);
   }
 
@@ -104,7 +102,7 @@ async function handleGoogleLogin(request, env, corsHeaders) {
   const issuerValid = identity.iss === "accounts.google.com" || identity.iss === "https://accounts.google.com";
   const verified = identity.email_verified === true || identity.email_verified === "true";
   const expiresAt = Number(identity.exp);
-  if (!issuerValid || identity.aud !== env.GOOGLE_CLIENT_ID || !verified ||
+  if (!issuerValid || identity.aud !== GOOGLE_CLIENT_ID || !verified ||
       typeof identity.sub !== "string" || !identity.sub ||
       typeof identity.email !== "string" || !Number.isFinite(expiresAt) || expiresAt <= Date.now() / 1000) {
     return jsonResponse({ error: "La cuenta de Google no es válida." }, 401, corsHeaders);

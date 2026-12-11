@@ -1,3 +1,5 @@
+import { GOOGLE_CLIENT_ID } from "./src/google-config.js";
+
 (() => {
   "use strict";
 
@@ -18,7 +20,6 @@
     publisher: document.querySelector("#publisher-section")
   };
   let session = null;
-  let googleClientId = "";
   let googleScriptReady = false;
 
   function setStatus(element, message, kind = "") {
@@ -86,10 +87,10 @@
   }
 
   function initializeGoogleButton() {
-    if (!window.google?.accounts?.id || !googleClientId) return;
+    if (!window.google?.accounts?.id) return;
     googleScriptReady = true;
     window.google.accounts.id.initialize({
-      client_id: googleClientId,
+      client_id: GOOGLE_CLIENT_ID,
       callback: handleGoogleCredential
     });
     window.google.accounts.id.renderButton(elements.signIn, {
@@ -197,8 +198,6 @@
   async function initialize() {
     try {
       await refreshSession();
-      const config = await request("/auth/config");
-      googleClientId = typeof config.clientId === "string" ? config.clientId : "";
       loadGoogleIdentityServices();
     } catch (error) {
       setStatus(elements.loginStatus, error instanceof Error ? error.message : "El servicio de cuenta no está disponible.", "error");
