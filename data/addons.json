@@ -86,5 +86,11 @@
     "changelog": [
       "1.8.0 — Versión indicada en la ficha; proyecto en desarrollo."
     ]
+  },
+  {
+    "id": "bes",
+    "title": "bes",
+    "version": "1.0",
+    "download": "./assets/downloads/bes_core_2_0.mcaddon"
   }
 ]
