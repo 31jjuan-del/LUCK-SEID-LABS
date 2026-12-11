@@ -69,18 +69,26 @@
         <p class="publisher-description">Envía los datos al servicio publicador; la actualización de <code>data/addons.json</code> se realiza mediante GitHub Actions.</p>
         <form id="publisher-form" class="publisher-form">
           <div class="publisher-field">
-            <label for="publisher-addon-id">Add-on existente</label>
-            <select id="publisher-addon-id" name="addon_id" required>
+            <label for="publisher-addon-id">Add-on existente (opcional)</label>
+            <select id="publisher-addon-id" name="addon_id">
               <option value="">Cargando add-ons…</option>
             </select>
+          </div>
+          <div class="publisher-field">
+            <label for="publisher-new-addon-id">O escribe un addon_id nuevo</label>
+            <input id="publisher-new-addon-id" name="new_addon_id" type="text" maxlength="64" pattern="[a-z0-9][a-z0-9-]*" placeholder="mi-nuevo-addon" autocomplete="off">
           </div>
           <div class="publisher-field">
             <label for="publisher-version">Versión</label>
             <input id="publisher-version" name="version" type="text" required maxlength="64" placeholder="p. ej. 1.0.0">
           </div>
           <div class="publisher-field publisher-field-wide">
+            <label for="addon-file">Archivo del add-on (.mcaddon, .mcpack, .zip o .mcworld)</label>
+            <input id="addon-file" name="addon_file" type="file" accept=".mcaddon,.mcpack,.zip,.mcworld">
+          </div>
+          <div class="publisher-field publisher-field-wide">
             <label for="publisher-download-url">URL de descarga o ruta ./assets/downloads/…</label>
-            <input id="publisher-download-url" name="download_url" type="text" required placeholder="https://… o ./assets/downloads/archivo.mcaddon" autocomplete="url">
+            <input id="publisher-download-url" name="download_url" type="text" placeholder="https://… o ./assets/downloads/archivo.mcaddon" autocomplete="url">
           </div>
           <div class="publisher-field publisher-field-wide">
             <label for="publisher-admin-key">ADMIN_KEY (solo para esta solicitud; no se guarda)</label>

@@ -41,8 +41,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [[ -z "${ADDON_ID//[[:space:]]/}" ]]; then
-            echo "Error: addon_id no puede estar vacío." >&2
+          if [[ ! "$ADDON_ID" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
+            echo "Error: addon_id debe usar minúsculas, números y guiones, y comenzar con una letra o número." >&2
             exit 1
           fi
           if [[ -z "${VERSION//[[:space:]]/}" ]]; then
@@ -50,7 +50,7 @@ jobs:
             exit 1
           fi
           if [[ ! "$DOWNLOAD_URL" =~ ^https?://[^[:space:]]+$ &&
-                ! "$DOWNLOAD_URL" =~ ^\./assets/downloads/[a-z0-9][a-z0-9._-]*\.mcaddon$ ]]; then
+                ! "$DOWNLOAD_URL" =~ ^\./assets/downloads/[a-z0-9][a-z0-9._-]*\.(mcaddon|mcpack|zip|mcworld)$ ]]; then
             echo "Error: download_url debe ser una URL http(s) o una ruta local ./assets/downloads/..." >&2
             exit 1
           fi
@@ -60,9 +60,9 @@ jobs:
             echo "Error: data/addons.json no existe o no contiene un arreglo JSON válido." >&2
             exit 1
           fi
-          if ! jq -e --arg id "$ADDON_ID" \
-            '[.[] | select(.id == $id)] | length == 1' "$DATA_FILE" >/dev/null; then
-            echo "Error: addon_id debe existir exactamente una vez." >&2
+          MATCH_COUNT="$(jq --arg id "$ADDON_ID" '[.[] | select(.id == $id)] | length' "$DATA_FILE")"
+          if [[ "$MATCH_COUNT" -gt 1 ]]; then
+            echo "Error: addon_id aparece más de una vez en data/addons.json." >&2
             exit 1
           fi
 
@@ -71,10 +71,13 @@ jobs:
           jq --arg id "$ADDON_ID" \
              --arg version "$VERSION" \
              --arg download "$DOWNLOAD_URL" \
-             'map(if .id == $id
-                  then .version = $version | .download = $download
-                  else .
-                  end)' \
+             'if any(.[]; .id == $id)
+              then map(if .id == $id
+                       then .version = $version | .download = $download
+                       else .
+                       end)
+              else . + [{"id": $id, "title": $id, "version": $version, "download": $download}]
+              end' \
              "$DATA_FILE" > "$TEMP_FILE"
 
           jq -e 'type == "array"' "$TEMP_FILE" >/dev/null

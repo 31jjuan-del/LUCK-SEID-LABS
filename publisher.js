@@ -6,22 +6,12 @@
   const addonSelect = document.querySelector("#publisher-addon-id");
   const status = document.querySelector("#publisher-status");
   const submitButton = form.querySelector('button[type="submit"]');
-  const addonIdField = addonSelect.closest(".publisher-field");
-  const downloadUrlInput = document.querySelector("#publisher-download-url");
-
-  // Keep the existing HTML compatible while exposing the new upload and ID options.
-  const newIdField = document.createElement("div");
-  newIdField.className = "publisher-field";
-  newIdField.innerHTML = '<label for="publisher-new-addon-id">O escribe un addon_id nuevo</label><input id="publisher-new-addon-id" name="new_addon_id" type="text" maxlength="64" pattern="[a-z0-9][a-z0-9-]*" placeholder="mi-nuevo-addon" autocomplete="off">';
-  addonIdField.insertAdjacentElement("afterend", newIdField);
-
-  const fileField = document.createElement("div");
-  fileField.className = "publisher-field publisher-field-wide";
-  fileField.innerHTML = '<label for="addon-file">Archivo del add-on (.mcaddon, .mcpack, .zip o .mcworld)</label><input id="addon-file" name="addon_file" type="file" accept=".mcaddon,.mcpack,.zip,.mcworld">';
-  document.querySelector("#publisher-download-url").closest(".publisher-field").insertAdjacentElement("beforebegin", fileField);
-
   const newIdInput = document.querySelector("#publisher-new-addon-id");
   const fileInput = document.querySelector("#addon-file");
+
+  newIdInput.addEventListener("input", () => {
+    newIdInput.value = newIdInput.value.toLowerCase();
+  });
 
   function setStatus(message, kind = "info") {
     status.textContent = message;
@@ -69,7 +59,7 @@
 
     const data = new FormData(form);
     const chosenFile = fileInput.files && fileInput.files[0];
-    const typedId = String(data.get("new_addon_id") || "").trim();
+    const typedId = String(data.get("new_addon_id") || "").trim().toLowerCase();
     const addonId = typedId || String(data.get("addon_id") || "").trim();
     const payload = {
       addon_id: addonId,
