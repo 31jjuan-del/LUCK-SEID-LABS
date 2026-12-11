@@ -1,7 +1,6 @@
 (() => {
   "use strict";
 
-  const PUBLISHER_ENDPOINT = "https://luck-seid-publisher.juanjosehurtadonaranjo31.workers.dev";
   const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
   const MAX_REQUEST_BODY_BYTES = 15 * 1024 * 1024;
   const form = document.querySelector("#publisher-form");
@@ -68,14 +67,13 @@
       version: String(data.get("version") || "").trim(),
       download_url: String(data.get("download_url") || "").trim()
     };
-    const adminKey = String(data.get("admin_key") || "").trim();
 
     if (!/^[a-z0-9][a-z0-9-]*$/.test(payload.addon_id)) {
       setStatus("El addon_id debe usar minúsculas, números y guiones, y comenzar con una letra o número.", "error");
       return;
     }
-    if (!payload.version || !adminKey || (!payload.download_url && !chosenFile)) {
-      setStatus("Indica la versión, ADMIN_KEY y una URL o selecciona un archivo.", "error");
+    if (!payload.version || (!payload.download_url && !chosenFile)) {
+      setStatus("Indica la versión y una URL o selecciona un archivo.", "error");
       return;
     }
     if (chosenFile) {
@@ -104,15 +102,14 @@
       if (new TextEncoder().encode(requestBody).byteLength > MAX_REQUEST_BODY_BYTES) {
         throw new Error("La solicitud no puede superar 15 MiB.");
       }
-      const response = await fetch(PUBLISHER_ENDPOINT, {
+      const response = await fetch(`${window.LuckAuth.workerEndpoint}/publish`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Accept": "application/json",
-          "Authorization": `Bearer ${adminKey}`
+          "Accept": "application/json"
         },
         body: requestBody,
-        credentials: "omit",
+        credentials: "include",
         cache: "no-store"
       });
       const result = await response.json().catch(() => ({}));

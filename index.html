@@ -8,9 +8,27 @@
     <title>LUCK SEID LABS — Add-ons y Proyectos</title>
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
+    <script src="auth.js" defer></script>
     <script src="publisher.js" defer></script>
     <style>
       .publisher-section { margin-top: 44px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+      .account-section { margin-top: 30px; padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+      .account-section h2 { margin: 0 0 8px; }
+      .account-description { margin: 0 0 20px; color: var(--muted); }
+      .account-layout { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 20px; align-items: start; }
+      .account-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .account-field { display: grid; gap: 6px; }
+      .account-field label { color: var(--muted); font-size: .85rem; }
+      .account-field input { width: 100%; min-height: 44px; padding: 10px 13px; color: var(--text); background: var(--background); border: 1px solid var(--border); border-radius: 10px; }
+      .account-field input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
+      .account-field-wide, .account-actions, .account-status { grid-column: 1 / -1; }
+      .account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+      .account-status, .account-session { margin: 0; color: var(--muted); }
+      .account-status.error, .account-session.error { color: #fecdd3; }
+      .account-status.success { color: #bbf7d0; }
+      .account-avatar { width: 112px; height: 112px; object-fit: cover; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 50%; }
+      .account-avatar[hidden] { display: none; }
+      .account-form button:disabled, .publisher-form button:disabled { opacity: .65; cursor: wait; }
       .publisher-section h2 { margin: 0 0 8px; }
       .publisher-description { margin: 0 0 20px; color: var(--muted); }
       .publisher-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -23,8 +41,7 @@
       .publisher-status { margin: 0; color: var(--muted); }
       .publisher-status.error { color: #fecdd3; }
       .publisher-status.success { color: #bbf7d0; }
-      .publisher-form button:disabled { opacity: .65; cursor: wait; }
-      @media (max-width: 600px) { .publisher-form { grid-template-columns: 1fr; } .publisher-field-wide, .publisher-actions, .publisher-status { grid-column: auto; } .publisher-actions { align-items: stretch; flex-direction: column; } }
+      @media (max-width: 600px) { .publisher-form, .account-form { grid-template-columns: 1fr; } .publisher-field-wide, .publisher-actions, .publisher-status, .account-field-wide, .account-actions, .account-status { grid-column: auto; } .publisher-actions, .account-actions { align-items: stretch; flex-direction: column; } .account-layout { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body>
@@ -64,9 +81,43 @@
         <div id="addons-grid" class="addons-grid" aria-live="polite"></div>
       </section>
 
-      <section class="publisher-section" aria-labelledby="publisher-title">
+      <section class="account-section" aria-labelledby="account-title">
+        <h2 id="account-title">Tu perfil</h2>
+        <p id="account-session" class="account-session" role="status" aria-live="polite">Inicia sesión con Google para crear tu perfil.</p>
+        <div id="account-signed-out">
+          <div id="google-sign-in"></div>
+          <p id="account-login-status" class="account-status" role="status" aria-live="polite" hidden></p>
+        </div>
+        <div id="account-signed-in" hidden>
+          <p class="account-description">Edita el gamertag, el nombre visible y la foto de tu perfil.</p>
+          <div class="account-layout">
+            <form id="profile-form" class="account-form">
+              <div class="account-field">
+                <label for="profile-gamertag">Gamertag (3-24 caracteres)</label>
+                <input id="profile-gamertag" name="gamertag" type="text" minlength="3" maxlength="24" required autocomplete="nickname">
+              </div>
+              <div class="account-field">
+                <label for="profile-display-name">Nombre visible (máximo 48 caracteres)</label>
+                <input id="profile-display-name" name="displayName" type="text" maxlength="48" required autocomplete="name">
+              </div>
+              <div class="account-field account-field-wide">
+                <label for="profile-avatar">Foto de perfil (PNG, JPEG o WebP; máximo 2 MiB)</label>
+                <input id="profile-avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp">
+              </div>
+              <div class="account-actions">
+                <button class="button" type="submit">Guardar perfil</button>
+                <button id="account-sign-out" class="button card-button" type="button">Cerrar sesión</button>
+                <p id="profile-status" class="account-status" role="status" aria-live="polite" hidden></p>
+              </div>
+            </form>
+            <img id="profile-avatar-preview" class="account-avatar" alt="Foto de perfil" hidden>
+          </div>
+        </div>
+      </section>
+
+      <section id="publisher-section" class="publisher-section" aria-labelledby="publisher-title" hidden>
         <h2 id="publisher-title">Publicar actualización de add-on</h2>
-        <p class="publisher-description">Envía los datos al servicio publicador; la actualización de <code>data/addons.json</code> se realiza mediante GitHub Actions.</p>
+        <p class="publisher-description">La actualización se procesará mediante el flujo de publicación habitual.</p>
         <form id="publisher-form" class="publisher-form">
           <div class="publisher-field">
             <label for="publisher-addon-id">Add-on existente (opcional)</label>
@@ -87,12 +138,8 @@
             <input id="addon-file" name="addon_file" type="file" accept=".mcaddon,.mcpack,.zip,.mcworld">
           </div>
           <div class="publisher-field publisher-field-wide">
-            <label for="publisher-download-url">URL de descarga o ruta ./assets/downloads/…</label>
-            <input id="publisher-download-url" name="download_url" type="text" placeholder="https://… o ./assets/downloads/archivo.mcaddon" autocomplete="url">
-          </div>
-          <div class="publisher-field publisher-field-wide">
-            <label for="publisher-admin-key">ADMIN_KEY (solo para esta solicitud; no se guarda)</label>
-            <input id="publisher-admin-key" name="admin_key" type="password" required autocomplete="off">
+            <label for="publisher-download-url">URL de descarga</label>
+            <input id="publisher-download-url" name="download_url" type="text" placeholder="https://…" autocomplete="url">
           </div>
           <div class="publisher-actions">
             <button class="button" type="submit">Enviar actualización</button>
